@@ -1,0 +1,915 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Task Master Pro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy:#1e2227;--navy-2:#242a35;--navy-3:#2c323c;
+      --accent:#61afef;--accent-2:#528bff;--accent-glow:rgba(97,175,239,0.18);
+      --success:#98c379;--danger:#e06c75;--warning:#e5c07b;
+      --meeting:#c678dd;--meeting-glow:rgba(198,120,221,0.18);--meeting-bg:rgba(198,120,221,0.15);--meeting-border:rgba(198,120,221,0.35);
+      --bg:#282c34;--surface:#333842;--surface-2:#3e4451;
+      --border:#525969;--border-2:#6b7280;
+      --txt-h:#ffffff;--txt:#d7dae0;--txt-m:#abb2bf;--txt-l:#7f848e;
+      --radius-sm:8px;--radius:14px;--radius-lg:20px;
+      --sh-sm:0 1px 3px rgba(0,0,0,.2);--sh:0 4px 16px rgba(0,0,0,.3);--sh-lg:0 12px 40px rgba(0,0,0,.4);
+      --left-w:440px;--right-w:300px;
+      --font:'Noto Sans KR',-apple-system,'Segoe UI',sans-serif;
+      --mono:'JetBrains Mono','Courier New',monospace;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;outline:none}
+    body{font-family:var(--font);background:var(--bg);color:var(--txt);height:100vh;overflow:hidden;-webkit-overflow-scrolling:touch;-webkit-text-size-adjust:100%;touch-action:manipulation}
+    ::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border-2);border-radius:10px}::-webkit-scrollbar-thumb:hover{background:var(--txt-l)}
+    .app-shell{width:100%;height:100vh;display:flex;flex-direction:column;background:var(--bg)}
+
+    .topbar{background:var(--navy);display:flex;align-items:center;padding:0 20px;height:58px;flex-shrink:0;gap:12px;border-bottom:1px solid rgba(255,255,255,0.06);box-shadow:0 2px 16px rgba(0,0,0,0.35);position:relative;z-index:30;overflow:visible}
+    .topbar *{-webkit-tap-highlight-color:rgba(255,255,255,0.15)}
+    .topbar-logo{display:flex;align-items:center;gap:10px;flex-shrink:0}
+    .topbar-logo-icon{width:32px;height:32px;background:var(--accent);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;box-shadow:0 0 16px var(--accent-glow);flex-shrink:0}
+    .topbar-logo-text{font-size:15px;font-weight:800;color:#fff;letter-spacing:-0.3px}
+    .topbar-logo-sub{font-size:10px;font-weight:500;color:var(--txt-l);letter-spacing:0.5px;text-transform:uppercase}
+    .topbar-divider{width:1px;height:28px;background:rgba(255,255,255,0.1);margin:0 4px;flex-shrink:0}
+    .topbar-actions{display:flex;align-items:center;gap:6px;margin-left:auto;position:relative;z-index:31}
+    .usage-box{display:flex;flex-direction:column;justify-content:center;gap:3px;width:130px}
+    .usage-label{display:flex;justify-content:space-between;font-size:10px;font-weight:600;color:var(--txt-l)}
+    .usage-bar-bg{width:100%;height:4px;background:rgba(255,255,255,0.12);border-radius:4px;overflow:hidden}
+    .usage-bar-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--accent),var(--success));border-radius:4px;transition:width .4s ease,background .4s ease}
+
+    .tb-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:7px 14px;font-size:12px;font-weight:600;border-radius:var(--radius-sm);border:1px solid rgba(255,255,255,0.12);background:rgba(255,255,255,0.06);color:rgba(255,255,255,0.85);cursor:pointer;transition:all .18s;white-space:nowrap;font-family:var(--font);touch-action:manipulation;-webkit-user-select:none;user-select:none;position:relative;z-index:1}
+    .tb-btn:hover{background:rgba(255,255,255,0.14);color:#fff;border-color:rgba(255,255,255,0.22)}
+    .tb-btn.accent{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 0 12px var(--accent-glow)}
+    .tb-btn.accent:hover{background:var(--accent-2)}
+    .tb-btn.accent-outline{border-color:rgba(97,175,239,0.45);color:var(--accent)}
+    .tb-btn.accent-outline:hover{background:var(--accent-glow)}
+    .tb-btn.danger-outline{border-color:rgba(224,108,117,0.45);color:var(--danger)}
+    .tb-btn.danger-outline:hover{background:rgba(224,108,117,0.12)}
+    .tb-btn.icon-only{padding:7px 10px;min-width:36px}
+
+    .main-body{flex:1;display:flex;gap:0;overflow:hidden;min-height:0;padding:14px;gap:10px}
+    .resizer-x{width:10px;cursor:col-resize;flex-shrink:0;display:flex;align-items:center;justify-content:center;z-index:10;border-radius:10px;transition:background .2s;touch-action:none;user-select:none}
+    .resizer-x:hover{background:var(--accent-glow)}
+    .resizer-x::after{content:"";width:2px;height:32px;background:var(--border-2);border-radius:2px}
+    .resizer-y{height:10px;cursor:row-resize;flex-shrink:0;display:flex;align-items:center;justify-content:center;z-index:10;border-radius:10px;transition:background .2s;touch-action:none;user-select:none}
+    .resizer-y:hover{background:var(--accent-glow)}
+    .resizer-y::after{content:"";height:2px;width:40px;background:var(--border-2);border-radius:2px}
+
+    .col{display:flex;flex-direction:column;min-width:0;gap:10px}
+    #colLeft{width:var(--left-w);min-width:300px;max-width:38%}
+    #colCenter{flex:2;min-width:400px}
+    #colRight{width:var(--right-w);min-width:240px;max-width:28%}
+    @media(max-width:1280px){
+      #colLeft{max-width:34%!important}
+      #colRight{max-width:24%!important;min-width:200px}
+      .topbar-actions .tb-btn:not(.accent):not(.accent-outline):not(.danger-outline):not(.icon-only) span{display:none}
+      .searchbar-wrap{min-width:auto!important}
+    }
+    @media(max-width:1024px){
+      .main-body{flex-wrap:wrap;overflow-y:auto;padding:10px;gap:8px}
+      #colLeft,#colCenter,#colRight{width:100%!important;max-width:100%!important;flex:none;height:auto!important;min-width:0!important}
+      #colLeft{order:2}#colCenter{order:1}#colRight{order:3}
+      .resizer-x,.resizer-y{display:none}
+      body{overflow-y:auto}
+      .topbar{padding:0 12px;height:52px;gap:8px;overflow-x:auto}
+      .topbar-logo-text{font-size:13px}
+      .topbar-logo-sub{display:none}
+      .usage-box{width:100px}
+      .tb-btn{padding:6px 10px;font-size:11px}
+      .card-body{padding:12px}
+      .searchbar-wrap{min-width:auto!important;flex-wrap:wrap}
+      .searchbar-wrap>div{min-width:80px!important}
+      .searchbar-wrap>div:first-child{flex:1 1 100%!important}
+      table{min-width:520px!important;font-size:12px}
+      th{padding:8px 6px;font-size:9px}
+      td{padding:6px 6px;height:44px}
+      .td-title{max-width:200px;font-size:12px}
+      .td-desc{max-width:200px;font-size:10px}
+      .cal-grid{grid-auto-rows:minmax(min(5vh,42px),auto)}
+      .cal-dot{width:7px;height:7px}
+      .cal-date{width:18px;height:18px;font-size:10px}
+      .cal-meeting-count{font-size:7px}
+      #cardNewTask{height:auto!important}
+      #cardCalendar{min-height:300px}
+      .modal-content{width:98%;max-width:98%!important;max-height:95vh}
+      .modal-body{padding:16px}
+      .modal-head{padding:14px 16px 12px}
+      .modal-foot{padding:12px 16px}
+    }
+    @media(max-width:600px){
+      .topbar{flex-wrap:wrap;height:auto;padding:8px 10px;gap:6px}
+      .topbar-divider{display:none}
+      .usage-box{width:100%;order:10}
+      .topbar-actions{width:100%;justify-content:flex-end;flex-wrap:wrap;gap:4px}
+      .tb-btn{padding:5px 8px;font-size:10px}
+      .main-body{padding:6px;gap:6px}
+      .card-head{padding:10px 12px}
+      .card-title{font-size:12px}
+      .fg{flex-direction:column;gap:8px}
+      .fg>*{min-width:auto!important}
+      table{min-width:420px!important}
+      .td-title{max-width:140px}
+      .td-desc{max-width:140px}
+    }
+    @media(pointer:coarse){
+      .btn,.tb-btn{min-height:44px;min-width:44px}
+      .tb-btn{padding:8px 16px;font-size:13px}
+      .tb-btn.icon-only{padding:8px 12px;min-width:44px}
+      .btn.sm{min-height:38px;padding:7px 14px}
+      .form-input{min-height:44px;font-size:15px}
+      select.form-input{font-size:15px}
+      td{min-height:48px}
+      input[type="checkbox"]{width:22px!important;height:22px!important}
+      .cal-cell{min-height:48px;padding:4px}
+      .cal-dot{width:10px;height:10px}
+      .modal-close{width:44px;height:44px;font-size:20px}
+      .task-card{padding:14px 16px}
+      .meeting-entry{padding:16px}
+      .mh-date-header{padding:14px 16px;min-height:52px}
+      .mh-meeting-item{padding:14px 16px}
+      .desc-item-row{padding:10px 12px}
+      .desc-item-input{font-size:15px;height:100px}
+      .topbar{height:62px;padding:0 16px}
+      .topbar-actions{gap:8px}
+    }
+
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--sh-sm);display:flex;flex-direction:column;min-height:50px;overflow:hidden;transition:box-shadow .2s}
+    .card:hover{box-shadow:var(--sh)}
+    .card-head{padding:13px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;background:var(--surface);border-radius:var(--radius) var(--radius) 0 0;flex-shrink:0}
+    .card-head-left{display:flex;flex-direction:column;gap:2px}
+    .card-title{font-size:13px;font-weight:700;color:var(--txt-h);display:flex;align-items:center;gap:7px}
+    .card-title-icon{width:22px;height:22px;background:var(--surface-2);border:1px solid var(--border);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px}
+    .card-desc{font-size:11px;color:var(--txt-m)}
+    .card-body{padding:16px;flex:1;overflow-y:auto;min-height:0}
+
+    .form-label{display:block;font-size:11px;font-weight:700;color:var(--txt-m);margin-bottom:5px;text-transform:uppercase;letter-spacing:0.4px}
+    .form-input{padding:9px 12px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:13px;font-family:var(--font);background:var(--surface-2);color:var(--txt-h);transition:all .18s;width:100%}
+    .form-input:focus{border-color:var(--accent);background:var(--surface);box-shadow:0 0 0 3px var(--accent-glow)}
+    .form-input::placeholder{color:var(--txt-l)}
+    textarea.form-input{resize:vertical;min-height:90px;line-height:1.6}
+    select.form-input{cursor:pointer}
+    .fg{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+    .fg>*{flex:1;min-width:110px}
+
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 16px;font-size:12px;font-weight:700;font-family:var(--font);border-radius:var(--radius-sm);border:1.5px solid var(--border);background:var(--surface);color:var(--txt);cursor:pointer;transition:all .18s;white-space:nowrap;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+    .btn:hover{background:var(--surface-2);border-color:var(--border-2);transform:translateY(-1px);box-shadow:var(--sh-sm)}
+    .btn.primary{background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:0 2px 10px var(--accent-glow)}
+    .btn.primary:hover{background:var(--accent-2);border-color:var(--accent-2)}
+    .btn.danger{color:var(--danger);border-color:rgba(224,108,117,0.35);background:rgba(224,108,117,0.08)}
+    .btn.danger:hover{background:rgba(224,108,117,0.16);border-color:var(--danger)}
+    .btn.meeting-btn{background:var(--meeting);color:#fff;border-color:var(--meeting);box-shadow:0 2px 10px var(--meeting-glow)}
+    .btn.meeting-btn:hover{background:#d292e6;border-color:#d292e6}
+    .btn.sm{padding:6px 11px;font-size:11px;border-radius:7px}
+    .btn:disabled{opacity:0.5;cursor:not-allowed;transform:none;box-shadow:none}
+
+    .table-wrapper{flex:1;overflow:auto;background:var(--surface);position:relative}
+    table{width:100%;border-collapse:collapse;font-size:13px;min-width:620px}
+    thead{position:sticky;top:0;z-index:10}
+    th{background:var(--navy);color:rgba(255,255,255,0.7);font-weight:700;font-size:10px;text-transform:uppercase;letter-spacing:0.7px;text-align:left;padding:10px 10px;border-bottom:2px solid var(--navy-3)}
+    td{padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:middle;height:48px}
+    tr:last-child td{border-bottom:none}
+    tr:hover td{background:rgba(97,175,239,0.1)}
+    tbody tr{cursor:pointer}
+    .td-date{font-family:var(--mono);font-size:12px;color:var(--txt-m);white-space:nowrap}
+    .td-title{font-weight:700;font-size:13px;color:var(--txt-h);line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:320px}
+    .td-desc{font-size:11px;color:var(--txt-m);line-height:1.3;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:320px;display:block}
+
+    .badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:99px;font-size:11px;font-weight:700;white-space:nowrap}
+    .badge-dot{width:6px;height:6px;border-radius:50%;background:currentColor;flex-shrink:0}
+    .badge.progress{background:rgba(97,175,239,0.15);color:var(--accent);border:1px solid rgba(97,175,239,0.3)}
+    .badge.delay{background:rgba(224,108,117,0.15);color:var(--danger);border:1px solid rgba(224,108,117,0.3)}
+    .badge.done{background:rgba(152,195,121,0.15);color:var(--success);border:1px solid rgba(152,195,121,0.3)}
+
+    .searchbar-wrap{display:flex;gap:10px;align-items:flex-end;min-width:580px}
+    .searchbar-wrap>div{flex:1}
+    .searchbar-wrap>div:first-child{flex:2.5}
+
+    .cal-nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+    .cal-nav-title{font-size:14px;font-weight:800;color:var(--txt-h)}
+    .cal-nav-btns{display:flex;gap:4px}
+    .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);grid-auto-rows:minmax(min(7vh,56px),auto);border:1px solid var(--border);border-radius:10px;overflow:hidden;background:var(--surface)}
+    .cal-day-label{text-align:center;font-size:10px;font-weight:700;color:var(--txt-m);padding:8px 2px;background:var(--surface-2);border-right:1px solid var(--border);border-bottom:1px solid var(--border);text-transform:uppercase;letter-spacing:0.5px}
+    .cal-day-label:nth-child(7n){border-right:none}
+    .cal-cell{background:var(--surface);border-right:1px solid var(--border);border-bottom:1px solid var(--border);padding:4px;display:flex;flex-direction:column;overflow:hidden;min-height:0;cursor:pointer;transition:background .15s}
+    .cal-cell:nth-child(7n){border-right:none}
+    .cal-cell.today{background:rgba(97,175,239,0.15)}
+    .cal-cell:hover{background:var(--surface-2)}
+    .cal-date{font-size:11px;font-weight:700;width:20px;height:20px;display:flex;align-items:center;justify-content:center;border-radius:50%;color:var(--txt-m);flex-shrink:0}
+    .cal-cell.today .cal-date{background:var(--accent);color:#fff;font-weight:800}
+    .cal-dots-wrap{display:flex;flex-wrap:wrap;gap:2px;margin-top:2px}
+    .cal-dot{width:8px;height:8px;border-radius:50%;cursor:pointer;transition:transform .1s;flex-shrink:0}
+    .cal-dot:hover{transform:scale(1.5)}
+    .cal-dot.progress{background:var(--accent)}.cal-dot.delay{background:var(--danger)}.cal-dot.done{background:var(--success)}
+    .cal-dot.meeting{background:var(--meeting);box-shadow:0 0 4px var(--meeting-glow)}
+    .cal-meeting-count{font-size:8px;font-weight:800;color:var(--meeting);background:rgba(198,120,221,0.15);border-radius:4px;padding:0 4px;line-height:14px;white-space:nowrap;margin-top:1px}
+    .cal-task-count{font-size:8px;font-weight:800;color:var(--accent);background:rgba(97,175,239,0.15);border-radius:4px;padding:0 4px;line-height:14px;white-space:nowrap;margin-top:1px}
+    .cal-dot.due{outline:2px solid rgba(255,255,255,0.9);outline-offset:-1px;box-shadow:0 0 0 1.5px currentColor}
+
+    #colRight .card{border-color:rgba(224,108,117,0.25);background:linear-gradient(160deg,rgba(224,108,117,0.08) 0%,var(--surface) 60%)}
+    #colRight .card-head{background:transparent;border-bottom-color:rgba(224,108,117,0.15)}
+    .delay-title{color:var(--danger)!important}
+    .task-card{padding:12px 14px;border:1px solid var(--border);border-left:3px solid var(--danger);border-radius:var(--radius-sm);background:var(--surface-2);margin-bottom:10px;box-shadow:var(--sh-sm);transition:box-shadow .2s}
+    .task-card:hover{box-shadow:var(--sh)}
+    .task-card-meta{display:flex;justify-content:space-between;margin-bottom:6px;font-size:11px;color:var(--danger);font-weight:700;font-family:var(--mono)}
+    .task-card-title{font-weight:700;font-size:13px;color:var(--txt-h);margin-bottom:8px;line-height:1.4}
+    .task-card-actions{display:flex;justify-content:flex-end;gap:6px}
+
+    .toast{position:fixed;bottom:24px;right:24px;background:var(--navy);color:#fff;padding:11px 20px;border-radius:99px;font-size:13px;font-weight:600;box-shadow:0 8px 30px rgba(0,0,0,0.3);transform:translateY(80px);opacity:0;transition:transform .3s cubic-bezier(.34,1.56,.64,1),opacity .3s;z-index:9999;display:flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,0.1)}
+    .toast.show{transform:translateY(0);opacity:1}
+    .toast-dot{width:7px;height:7px;background:var(--success);border-radius:50%;box-shadow:0 0 8px var(--success)}
+    .toast.error .toast-dot{background:var(--danger);box-shadow:0 0 8px var(--danger)}
+
+    .modal-backdrop{position:fixed;inset:0;background:rgba(10,20,35,0.65);display:none;align-items:center;justify-content:center;z-index:200;backdrop-filter:blur(5px)}
+    .modal-backdrop.show{display:flex;animation:mfade .2s}
+    @keyframes mfade{from{opacity:0}to{opacity:1}}
+    .modal-content{background:var(--surface);width:95%;max-width:660px;border-radius:var(--radius-lg);padding:0;box-shadow:var(--sh-lg);max-height:90vh;overflow-y:auto;border:1px solid var(--border);-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+    .modal-head{display:flex;justify-content:space-between;align-items:center;padding:20px 24px 16px 24px;border-bottom:1px solid var(--border);background:var(--surface-2);border-radius:var(--radius-lg) var(--radius-lg) 0 0}
+    .modal-head-title{font-size:17px;font-weight:800;color:var(--txt-h);display:flex;align-items:center;gap:8px}
+    .modal-body{padding:22px 24px}
+    .modal-foot{display:flex;justify-content:space-between;align-items:center;padding:16px 24px 20px 24px;border-top:1px solid var(--border)}
+    .modal-close{width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:8px;border:1px solid var(--border);background:transparent;cursor:pointer;font-size:15px;color:var(--txt-m);transition:all .15s}
+    .modal-close:hover{background:var(--surface-2);color:var(--txt-h)}
+    #editModal .modal-content{max-width:940px}
+    #descModal .modal-content{max-width:940px}
+    #meetingModal .modal-content{max-width:720px}
+
+    .desc-list-container{max-height:38vh;overflow-y:auto;border:1.5px solid var(--border);padding:10px;border-radius:var(--radius-sm);background:var(--surface-2);overscroll-behavior:contain}
+    .desc-item-row{display:flex;align-items:flex-start;gap:10px;padding:8px 10px;border-radius:8px;background:var(--surface);border:1px solid var(--border);transition:all .15s;margin-bottom:8px}
+    .desc-item-row:hover{border-color:var(--border-2);box-shadow:var(--sh-sm)}
+    .desc-item-input{flex:1;border:none;background:transparent;font-size:13px;font-family:var(--font);padding:0;width:100%;min-width:0;resize:none;line-height:1.6;white-space:pre-wrap;word-break:break-all;height:88px;overflow-y:scroll;scrollbar-width:thin;scrollbar-color:var(--border-2) transparent;color:var(--txt-h)}
+    .desc-item-input:focus{outline:none}
+    .desc-item-input.strikethrough{text-decoration:line-through;color:var(--txt-l)}
+    input[type="checkbox"]{margin-top:6px;cursor:pointer;width:16px;height:16px;accent-color:var(--accent);flex-shrink:0}
+
+    .bin-entry{border:1.5px solid var(--border);padding:14px;border-radius:var(--radius-sm);margin-bottom:12px;background:var(--surface-2);position:relative}
+    .remove-bin{position:absolute;top:10px;right:10px;cursor:pointer;color:var(--danger);font-size:18px;font-weight:bold;line-height:1}
+    .info-box{background:rgba(97,175,239,0.1);border:1px solid rgba(97,175,239,0.3);padding:14px;border-radius:var(--radius-sm);margin-bottom:20px;font-size:12px;color:var(--accent);line-height:1.6}
+    .license-bar{position:fixed;bottom:0;left:0;right:0;text-align:right;padding:4px 16px;font-size:10px;color:var(--txt-l);font-family:var(--mono);pointer-events:none;z-index:10;background:linear-gradient(transparent,rgba(40,44,52,0.9))}
+    .scroll-x{overflow-x:auto;padding-bottom:4px;width:100%}
+    .row-done td:nth-child(2),.row-done td:nth-child(3),.row-done td:nth-child(4){opacity:0.5;text-decoration:line-through}
+    .empty-state{text-align:center;padding:48px 24px;color:var(--txt-l)}
+    .empty-state .icon{font-size:36px;margin-bottom:10px}
+    .empty-state p{font-size:13px}
+    .count-chip{display:inline-flex;align-items:center;background:var(--surface-2);border:1px solid var(--border);border-radius:99px;padding:2px 10px;font-size:11px;font-weight:700;color:var(--txt-m);gap:4px}
+    .count-chip b{color:var(--txt-h)}
+
+    .meeting-entry{background:var(--surface);border:1.5px solid var(--meeting-border);border-left:4px solid var(--meeting);border-radius:var(--radius-sm);padding:14px 16px;margin-bottom:12px;position:relative;transition:box-shadow .2s}
+    .meeting-entry:hover{box-shadow:var(--sh)}
+    .meeting-entry-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+    .meeting-entry-time{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--meeting);display:flex;align-items:center;gap:6px}
+    .meeting-entry-actions{display:flex;gap:4px}
+    .meeting-entry-title{font-size:14px;font-weight:700;color:var(--txt-h);margin-bottom:4px}
+    .meeting-entry-content{font-size:12px;color:var(--txt-m);line-height:1.6;white-space:pre-wrap}
+    .meeting-empty{text-align:center;padding:32px 16px;color:var(--txt-l)}
+    .meeting-empty .icon{font-size:40px;margin-bottom:8px}
+    .meeting-date-header{font-size:18px;font-weight:800;color:var(--txt-h);display:flex;align-items:center;gap:10px;margin-bottom:16px;padding-bottom:12px;border-bottom:2px solid var(--meeting-border)}
+    .meeting-date-badge{background:var(--meeting-bg);color:var(--meeting);font-size:11px;font-weight:700;padding:3px 10px;border-radius:99px;border:1px solid var(--meeting-border)}
+
+    .meeting-add-form{background:var(--surface-2);border:1.5px dashed var(--meeting-border);border-radius:var(--radius);padding:16px;margin-top:4px}
+    .meeting-add-form .form-input:focus{border-color:var(--meeting);box-shadow:0 0 0 3px var(--meeting-glow)}
+
+    .mh-date-group{margin-bottom:20px}
+    .mh-date-header{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;transition:all .15s;user-select:none}
+    .mh-date-header:hover{background:var(--meeting-bg);border-color:var(--meeting-border)}
+    .mh-date-header.active{background:var(--meeting-bg);border-color:var(--meeting);border-bottom-left-radius:0;border-bottom-right-radius:0}
+    .mh-date-label{font-size:14px;font-weight:800;color:var(--txt-h);flex:1}
+    .mh-date-day{font-size:11px;color:var(--txt-m);font-weight:600}
+    .mh-date-count{font-size:10px;font-weight:800;color:var(--meeting);background:rgba(198,120,221,0.15);border:1px solid var(--meeting-border);border-radius:99px;padding:2px 10px}
+    .mh-date-arrow{font-size:12px;color:var(--txt-l);transition:transform .2s}
+    .mh-date-header.active .mh-date-arrow{transform:rotate(90deg)}
+    .mh-date-body{border:1px solid var(--meeting-border);border-top:none;border-radius:0 0 var(--radius-sm) var(--radius-sm);padding:12px;background:var(--surface);display:none}
+    .mh-date-body.open{display:block;animation:mhSlide .2s ease}
+    @keyframes mhSlide{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+    .mh-meeting-item{padding:10px 14px;border-left:3px solid var(--meeting);background:var(--surface-2);border-radius:0 var(--radius-sm) var(--radius-sm) 0;margin-bottom:8px;transition:box-shadow .15s;display:flex;gap:10px;align-items:flex-start}
+    .mh-meeting-item:last-child{margin-bottom:0}
+    .mh-meeting-item:hover{box-shadow:var(--sh-sm)}
+    .mh-meeting-item input[type="checkbox"]{margin-top:2px;accent-color:var(--meeting);flex-shrink:0}
+    .mh-meeting-item-body{flex:1;min-width:0}
+    .mh-meeting-time{font-family:var(--mono);font-size:11px;font-weight:700;color:var(--meeting);margin-bottom:4px;display:flex;align-items:center;gap:8px}
+    .mh-meeting-title{font-size:13px;font-weight:700;color:var(--txt-h);margin-bottom:3px}
+    .mh-meeting-content{font-size:12px;color:var(--txt-m);line-height:1.6;white-space:pre-wrap}
+    .mh-meeting-attendees{font-size:11px;color:var(--txt-l);margin-top:4px}
+    .mh-month-divider{font-size:13px;font-weight:800;color:var(--meeting);padding:8px 0 6px 2px;margin-top:16px;margin-bottom:8px;border-bottom:2px solid var(--meeting-border);display:flex;align-items:center;gap:8px}
+    .mh-month-divider:first-child{margin-top:0}
+    .mh-stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 16px;display:flex;flex-direction:column;gap:2px;min-width:100px}
+    .mh-stat-label{font-size:9px;font-weight:700;color:var(--txt-m);text-transform:uppercase;letter-spacing:0.4px}
+    .mh-stat-value{font-size:20px;font-weight:800;color:var(--meeting);font-family:var(--mono)}
+    .mh-empty{text-align:center;padding:48px 24px;color:var(--txt-l)}
+    .mh-empty .icon{font-size:40px;margin-bottom:10px}
+  </style>
+</head>
+<body>
+
+<div class="toast" id="saveToast"><div class="toast-dot"></div><span id="toastMsg">저장됨</span></div>
+
+<div class="app-shell" id="mainApp">
+  <header class="topbar">
+    <div class="topbar-logo">
+      <div class="topbar-logo-icon">✓</div>
+      <div><div class="topbar-logo-text">Task Master Pro</div><div class="topbar-logo-sub">Premium Workflow</div></div>
+    </div>
+    <div class="topbar-divider"></div>
+    <div class="usage-box">
+      <div class="usage-label"><span>Storage</span><span id="usageText">0KB</span></div>
+      <div class="usage-bar-bg"><div class="usage-bar-fill" id="usageBar"></div></div>
+    </div>
+    <div class="topbar-actions">
+      <button class="tb-btn accent-outline" id="btnLoadCloud">🔄 Load</button>
+      <button class="tb-btn accent" id="btnSaveCloud">☁️ Cloud Save</button>
+      <div class="topbar-divider"></div>
+      <button class="tb-btn" id="btnExportCsv">📂 Export</button>
+      <button class="tb-btn" id="btnSaveLocal">💾 Local</button>
+      <button class="tb-btn danger-outline" id="btnReset">⚠️ Reset</button>
+      <button class="tb-btn icon-only" id="btnSettings" title="설정">⚙️</button>
+    </div>
+  </header>
+
+  <div class="main-body">
+    <div class="col" id="colLeft">
+      <div class="card" id="cardNewTask" style="height:418px;flex-shrink:0;">
+        <div class="card-head">
+          <div class="card-head-left"><div class="card-title"><span class="card-title-icon">✨</span>Create New Task</div><div class="card-desc">새 업무 등록</div></div>
+        </div>
+        <div class="card-body">
+          <div class="fg"><div><label class="form-label">Date</label><input class="form-input" type="date" id="inDate"></div></div>
+          <div class="fg"><div><label class="form-label">Title <span style="color:var(--danger)">*</span></label><input class="form-input" type="text" id="inTitle" placeholder="할 일 입력 후 Enter..."></div></div>
+          <div class="fg"><div><label class="form-label">Due Date</label><input class="form-input" type="date" id="inDue"></div></div>
+          <div style="margin-bottom:12px"><label class="form-label">Description</label><button class="btn" id="btnOpenDesc" style="width:100%;justify-content:flex-start;color:var(--txt-l);height:38px;font-size:12px;">📝 상세 내용을 입력하려면 클릭하세요...</button><textarea id="inDesc" style="display:none;"></textarea></div>
+          <div class="fg" style="align-items:flex-end;margin-bottom:0">
+            <div><label class="form-label">Status</label><select class="form-input" id="inStatus"><option value="Progress">🔵 Progress</option><option value="Delay">🔴 Delay</option><option value="Done">🟢 Done</option></select></div>
+            <div><button type="button" class="btn primary" id="btnAdd" style="width:100%;height:38px;">+ Add Task</button></div>
+          </div>
+        </div>
+      </div>
+      <div class="resizer-y" id="resizerLY"></div>
+      <div class="card" style="flex:1;" id="cardCalendar">
+        <div class="card-head">
+          <div class="card-title"><span class="card-title-icon">📅</span> Calendar</div>
+          <div class="cal-nav-btns">
+            <button class="btn sm" id="btnMeetingHistory" style="background:var(--meeting-bg);color:var(--meeting);border-color:var(--meeting-border);font-weight:700;">🗓️ 미팅 전체보기</button>
+            <button class="btn sm" id="calPrev">◀</button>
+            <button class="btn sm" id="calToday">Today</button>
+            <button class="btn sm" id="calNext">▶</button>
+          </div>
+        </div>
+        <div class="card-body" style="padding:12px 14px;">
+          <div class="cal-nav"><div class="cal-nav-title" id="calTitle"></div></div>
+          <div class="cal-grid" id="calGrid"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="resizer-x" id="resizerL"></div>
+
+    <div class="col" id="colCenter">
+      <div class="card" style="flex-shrink:0;" id="cardSearch">
+        <div class="card-body" style="padding:14px 16px;">
+          <div class="scroll-x">
+            <div class="searchbar-wrap">
+              <div><label class="form-label">🔍 Search</label><input class="form-input" type="text" id="searchQ" placeholder="제목 / 내용 검색..."></div>
+              <div><label class="form-label">Year</label><select class="form-input" id="filterYear"><option value="All">All</option><option value="2024">2024</option><option value="2025">2025</option><option value="2026">2026</option></select></div>
+              <div><label class="form-label">Month</label><select class="form-input" id="filterMonth"><option value="All">All</option><option value="01">1월</option><option value="02">2월</option><option value="03">3월</option><option value="04">4월</option><option value="05">5월</option><option value="06">6월</option><option value="07">7월</option><option value="08">8월</option><option value="09">9월</option><option value="10">10월</option><option value="11">11월</option><option value="12">12월</option></select></div>
+              <div><label class="form-label">Status</label><select class="form-input" id="filterStatus"><option value="All">All</option><option value="Progress">Progress</option><option value="Delay">Delay</option><option value="Done">Done</option></select></div>
+              <div><label class="form-label">Sort</label><select class="form-input" id="filterSort"><option value="date">Date</option><option value="dueDate">Due Date</option><option value="title">Title</option></select></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="resizer-y" id="resizerCY"></div>
+      <div class="card" id="cardTaskList" style="flex:1;">
+        <div class="card-head">
+          <div class="card-head-left"><div class="card-title"><span class="card-title-icon">📋</span> Task List</div><div style="margin-top:3px"><span class="count-chip">Total <b id="countTotal">0</b></span>&nbsp;<span class="count-chip">Shown <b id="countShown">0</b></span></div></div>
+          <button class="btn sm danger" id="btnDeleteSelected">🗑️ 선택 삭제</button>
+        </div>
+        <div class="card-body" style="padding:0;display:flex;flex-direction:column;overflow:hidden;">
+          <div class="table-wrapper">
+            <table>
+              <thead><tr>
+                <th width="36" style="text-align:center;padding-left:14px;"><input type="checkbox" id="checkAll" style="width:14px;height:14px;accent-color:var(--accent);"></th>
+                <th width="96">Date</th><th width="96">Due</th><th>Task Details</th><th width="96">Status</th><th width="70">Actions</th>
+              </tr></thead>
+              <tbody id="taskTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="resizer-x" id="resizerR"></div>
+
+    <div class="col" id="colRight">
+      <div class="card" style="flex:1;">
+        <div class="card-head"><div class="card-title delay-title">🔥 Delayed Items</div><span class="badge delay" id="delayCountBadge">0</span></div>
+        <div class="card-body" id="delayListArea" style="padding:12px;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="license-bar">License: ksw | 2026-04-01 | v22.1</div>
+
+<div class="modal-backdrop" id="descModal"><div class="modal-content"><div class="modal-head"><div class="modal-head-title">📝 상세 내용 작성</div><button class="modal-close" id="descClose">✕</button></div><div class="modal-body"><label class="form-label" style="margin-bottom:8px;">Description (체크박스 목록)</label><div id="descListArea" class="desc-list-container"></div><button class="btn" id="btnAddDescLine" style="width:100%;margin-top:10px;border-style:dashed;">+ 줄 추가</button></div><div class="modal-foot" style="justify-content:flex-end;"><button class="btn primary" id="btnDescConfirm" style="padding:10px 36px;">확인</button></div></div></div>
+
+<div class="modal-backdrop" id="editModal"><div class="modal-content"><div class="modal-head"><div class="modal-head-title">✏️ Edit Task</div><button class="modal-close" id="modalClose">✕</button></div><div class="modal-body"><div class="scroll-x"><div class="fg"><div><label class="form-label">Date</label><input class="form-input" type="date" id="edDate"></div><div><label class="form-label">Due Date</label><input class="form-input" type="date" id="edDue"></div><div><label class="form-label">Status</label><select class="form-input" id="edStatus"><option value="Progress">🔵 Progress</option><option value="Delay">🔴 Delay</option><option value="Done">🟢 Done</option></select></div></div></div><div class="fg"><div><label class="form-label">Title</label><input class="form-input" type="text" id="edTitle" style="font-weight:700;font-size:16px;"></div></div><div style="margin-bottom:16px"><label class="form-label" style="margin-bottom:8px;">Description</label><div id="edDescListArea" class="desc-list-container"></div><button class="btn" id="btnAddEdDescLine" style="width:100%;margin-top:10px;border-style:dashed;">+ 줄 추가</button></div></div><div class="modal-foot"><button class="btn danger" id="btnModalDelete">🗑️ Delete</button><button class="btn primary" id="btnModalSave" style="padding:10px 36px;font-size:14px;">Save Changes</button></div></div></div>
+
+<div class="modal-backdrop" id="settingsModal"><div class="modal-content" style="max-width:520px;max-height:80vh;overflow-y:auto;"><div class="modal-head"><div class="modal-head-title">⚙️ Cloud Settings</div><button class="modal-close" id="settingsClose">✕</button></div><div class="modal-body" id="settingsContent"><div class="info-box"><b>ℹ️ Multi-Storage</b><br>시리얼 넘버를 추가하여 클라우드 저장 용량을 합산 관리합니다.<br>(세트 당 약 100KB 용량 확보 가능)</div><div id="binContainer"></div><button class="btn" id="btnAddBin" style="width:100%;margin-bottom:20px;border-style:dashed;color:var(--txt-m);">+ 시리얼 넘버 세트 추가</button><button class="btn primary" id="btnSaveConfig" style="width:100%;height:46px;">Save & Apply Configuration</button></div></div></div>
+
+<div class="modal-backdrop" id="meetingModal">
+  <div class="modal-content">
+    <div class="modal-head">
+      <div class="modal-head-title">🗓️ Meeting Notes</div>
+      <button class="modal-close" id="meetingClose">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="meeting-date-header">
+        <span id="meetingDateTitle"></span>
+        <span class="meeting-date-badge" id="meetingCountBadge">0건</span>
+      </div>
+      <div id="meetingListArea"></div>
+      <div class="meeting-add-form" id="meetingAddForm">
+        <div style="font-size:12px;font-weight:800;color:var(--meeting);margin-bottom:12px;display:flex;align-items:center;gap:6px;">
+          ➕ 새 미팅 추가
+        </div>
+        <div class="fg">
+          <div><label class="form-label">시간</label><input class="form-input" type="time" id="mtTime" value="09:00"></div>
+          <div><label class="form-label">참석자</label><input class="form-input" type="text" id="mtAttendees" placeholder="참석자 (선택사항)"></div>
+        </div>
+        <div style="margin-bottom:12px">
+          <label class="form-label">미팅 제목 <span style="color:var(--danger)">*</span></label>
+          <input class="form-input" type="text" id="mtTitle" placeholder="미팅 제목을 입력하세요...">
+        </div>
+        <div style="margin-bottom:12px">
+          <label class="form-label">미팅 내용</label>
+          <textarea class="form-input" id="mtContent" placeholder="미팅 내용, 안건, 결정사항 등..." style="min-height:100px;"></textarea>
+        </div>
+        <button class="btn meeting-btn" id="btnAddMeeting" style="width:100%;height:42px;font-size:13px;">
+          💜 미팅 추가
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="meetingHistoryModal">
+  <div class="modal-content" style="max-width:800px;">
+    <div class="modal-head">
+      <div class="modal-head-title">🗓️ 전체 미팅 히스토리</div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <button class="btn sm danger" id="btnMhDeleteSelected" style="font-size:11px;">🗑️ 선택 삭제</button>
+        <select class="form-input" id="mhFilterYear" style="width:100px;padding:6px 10px;font-size:12px;"></select>
+        <select class="form-input" id="mhFilterMonth" style="width:90px;padding:6px 10px;font-size:12px;">
+          <option value="All">전체 월</option>
+          <option value="01">1월</option><option value="02">2월</option><option value="03">3월</option><option value="04">4월</option>
+          <option value="05">5월</option><option value="06">6월</option><option value="07">7월</option><option value="08">8월</option>
+          <option value="09">9월</option><option value="10">10월</option><option value="11">11월</option><option value="12">12월</option>
+        </select>
+        <button class="modal-close" id="meetingHistoryClose">✕</button>
+      </div>
+    </div>
+    <div class="modal-body" style="padding:0;">
+      <div id="mhSummaryBar" style="display:flex;gap:12px;padding:16px 24px;border-bottom:1px solid var(--border);background:var(--surface-2);flex-wrap:wrap;"></div>
+      <div id="mhListArea" style="padding:20px 24px;max-height:60vh;overflow-y:auto;"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="editMeetingModal">
+  <div class="modal-content" style="max-width:600px;">
+    <div class="modal-head">
+      <div class="modal-head-title">✏️ 미팅 수정</div>
+      <button class="modal-close" id="editMeetingClose">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="fg">
+        <div><label class="form-label">시간</label><input class="form-input" type="time" id="emtTime"></div>
+        <div><label class="form-label">참석자</label><input class="form-input" type="text" id="emtAttendees"></div>
+      </div>
+      <div style="margin-bottom:12px">
+        <label class="form-label">미팅 제목</label>
+        <input class="form-input" type="text" id="emtTitle">
+      </div>
+      <div style="margin-bottom:12px">
+        <label class="form-label">미팅 내용</label>
+        <textarea class="form-input" id="emtContent" style="min-height:120px;"></textarea>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn danger" id="btnEditMeetingDelete">🗑️ 삭제</button>
+      <button class="btn meeting-btn" id="btnEditMeetingSave" style="padding:10px 36px;">저장</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const App=(()=>{
+const DEFAULT_CONFIG={SERIES:[{BIN_ID:"6947a97243b1c97be9fc5e87",API_KEY:"$2a$10$bZbK1Y1fy7ebwIvMIafZGuwzB5GCGLwcRTPKqHzPku.gKpqT3BSYK"}]};
+let CLOUD_CONFIG={...DEFAULT_CONFIG};
+const KEY="premium_task_manager_v2",CONFIG_KEY="premium_task_config_v2",BASE_MAX=100*1024;
+const state={
+  tasks:[],
+  meetings:[],
+  ui:{leftWidth:440,rightWidth:300,newTaskHeight:418,searchHeight:80},
+  calYear:new Date().getFullYear(),calMonth:new Date().getMonth(),
+  editingId:null,editingMeetingId:null,meetingDate:null,
+  filter:{q:"",status:"All",year:"All",month:"All",sort:"date"}
+};
+
+const $=id=>document.getElementById(id);
+const uuid=()=>Date.now().toString(36)+Math.random().toString(36).substr(2);
+const todayStr=()=>new Date().toISOString().split('T')[0];
+
+function tap(el,fn){
+  if(!el)return;
+  let lastTap=0;
+  const handler=function(e){
+    const now=Date.now();
+    if(now-lastTap<400)return;
+    lastTap=now;
+    fn(e);
+  };
+  el.addEventListener('touchend',function(e){
+    e.preventDefault();
+    handler(e);
+  },{passive:false});
+  el.addEventListener('click',function(e){
+    handler(e);
+  },false);
+  el.style.cursor='pointer';
+}
+
+function showToast(msg,err=false){const t=$("saveToast"),m=$("toastMsg");if(t&&m){m.innerText=msg;err?t.classList.add("error"):t.classList.remove("error");t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2500)}}
+function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify({tasks:state.tasks,meetings:state.meetings,ui:state.ui}))}catch(e){}}
+function loadConfig(){const s=localStorage.getItem(CONFIG_KEY);if(s)try{const p=JSON.parse(s);if(p.SERIES)CLOUD_CONFIG.SERIES=p.SERIES}catch(e){}}
+function saveConfig(s){CLOUD_CONFIG.SERIES=s;localStorage.setItem(CONFIG_KEY,JSON.stringify(CLOUD_CONFIG))}
+function updateUsage(){const d={tasks:state.tasks,meetings:state.meetings};const b=new Blob([JSON.stringify(d)]).size,mx=BASE_MAX*(CLOUD_CONFIG.SERIES.length||1),pct=Math.min(b/mx*100,100).toFixed(1),kb=(b/1024).toFixed(1);const bar=$("usageBar"),txt=$("usageText");if(bar&&txt){bar.style.width=pct+"%";bar.style.background=pct>80?'linear-gradient(90deg,#f59e0b,#ef4444)':'';txt.innerText=kb+"KB / "+(mx/1024).toFixed(0)+"KB"}}
+async function saveCloud(auto=false){if(!auto&&!confirm("클라우드 백업하시겠습니까?"))return;if(!CLOUD_CONFIG.SERIES||!CLOUD_CONFIG.SERIES.length)return;const p={tasks:state.tasks,meetings:state.meetings,ui:state.ui};try{for(const i of CLOUD_CONFIG.SERIES)await fetch(`https://api.jsonbin.io/v3/b/${i.BIN_ID}`,{method:"PUT",mode:'cors',cache:'no-cache',headers:{"Content-Type":"application/json","X-Master-Key":i.API_KEY,"X-Bin-Versioning":"false"},body:JSON.stringify(p)});showToast("☁️ 클라우드 저장 완료")}catch(e){if(!auto)showToast("❌ 저장 실패",true)}}
+async function loadCloud(){const m=CLOUD_CONFIG.SERIES[0];try{const r=await fetch(`https://api.jsonbin.io/v3/b/${m.BIN_ID}/latest?nocache=${Date.now()}`,{method:"GET",mode:'cors',cache:'no-cache',headers:{"X-Master-Key":m.API_KEY,"X-Bin-Meta":"false","Content-Type":"application/json"}});if(r.ok){const d=await r.json();state.tasks=d.tasks||[];state.meetings=d.meetings||[];if(d.ui)state.ui=d.ui;saveLocal();renderAll();showToast("☁️ 동기화 완료")}else showToast("⚠️ 로드 실패",true)}catch(e){showToast("⚠️ 로드 실패",true)}}
+function autoDelay(){const t=todayStr();let c=false;state.tasks.forEach(tk=>{if(tk.dueDate&&tk.dueDate<t&&tk.status!=="Done"&&tk.status!=="Delay"){tk.status="Delay";c=true}});if(c)saveLocal()}
+
+function badgeHtml(s){return`<span class="badge ${s.toLowerCase()}"><span class="badge-dot"></span>${s}</span>`}
+
+// ─── RENDER ───
+function renderTable(){
+  const tbody=$("taskTableBody");if(!tbody)return;
+  let list=[...(state.tasks||[])];const f=state.filter;
+  if(f.q)list=list.filter(t=>(t.title+t.description).toLowerCase().includes(f.q.toLowerCase()));
+  if(f.status!=="All")list=list.filter(t=>t.status===f.status);
+  if(f.year!=="All")list=list.filter(t=>t.date&&t.date.split('-')[0]===f.year);
+  if(f.month!=="All")list=list.filter(t=>t.date&&t.date.split('-')[1]===f.month);
+  list.sort((a,b)=>(a[f.sort]||"")>(b[f.sort]||"")?1:-1);
+  if(f.sort==="date"||f.sort==="dueDate")list.reverse();
+  $("countTotal").innerText=state.tasks.length;$("countShown").innerText=list.length;
+  if(!list.length){tbody.innerHTML=`<tr><td colspan="6"><div class="empty-state"><div class="icon">📭</div><p>데이터가 없습니다.</p></div></td></tr>`;return}
+  tbody.innerHTML=list.map(t=>{
+    const isDone=t.status==="Done",isOD=t.dueDate&&t.dueDate<todayStr()&&!isDone;
+    return`<tr class="${isDone?'row-done':''}" data-taskid="${t.id}"><td style="text-align:center;padding-left:14px;" data-stop="1"><input type="checkbox" class="task-check" value="${t.id}" style="width:14px;height:14px;accent-color:var(--accent);"></td><td class="td-date">${t.date}</td><td class="td-date" style="${isOD?'color:var(--danger);font-weight:700;':''}">${t.dueDate||'—'}</td><td><div class="td-title">${t.title}</div>${t.description?`<div class="td-desc">${t.description}</div>`:''}</td><td>${badgeHtml(t.status)}</td><td data-stop="1"><button class="btn sm danger" data-delid="${t.id}">Del</button></td></tr>`}).join("");
+  // Table delegation (re-binds safely since innerHTML replaces content)
+  tbody.onclick=function(e){
+    const delBtn=e.target.closest('[data-delid]');
+    if(delBtn){e.stopPropagation();Actions.del(delBtn.dataset.delid);return}
+    if(e.target.closest('[data-stop]'))return;
+    const row=e.target.closest('tr[data-taskid]');
+    if(row)Actions.edit(row.dataset.taskid);
+  };
+}
+
+function renderDelayed(){
+  const area=$("delayListArea");if(!area)return;
+  const list=(state.tasks||[]).filter(t=>t.status==="Delay");
+  $("delayCountBadge").innerText=list.length;
+  area.innerHTML=list.length===0?`<div class="empty-state"><div class="icon">🎉</div><p>지연 없음!</p></div>`:list.map(t=>`<div class="task-card"><div class="task-card-meta"><span>Due: ${t.dueDate||t.date}</span><span>DELAYED</span></div><div class="task-card-title">${t.title}</div><div class="task-card-actions"><button class="btn sm primary" data-completeid="${t.id}">Complete</button><button class="btn sm" data-modifyid="${t.id}">Modify</button></div></div>`).join("");
+  area.querySelectorAll('[data-completeid]').forEach(b=>b.addEventListener('click',()=>Actions.setStatus(b.dataset.completeid,'Done'),false));
+  area.querySelectorAll('[data-modifyid]').forEach(b=>b.addEventListener('click',()=>Actions.edit(b.dataset.modifyid),false));
+}
+
+function renderCalendar(){
+  const grid=$("calGrid");if(!grid)return;
+  const y=state.calYear,m=state.calMonth;
+  $("calTitle").innerText=new Date(y,m).toLocaleString('ko-KR',{month:'long',year:'numeric'});
+  grid.innerHTML="";
+  ["SUN","MON","TUE","WED","THU","FRI","SAT"].forEach(d=>grid.innerHTML+=`<div class="cal-day-label">${d}</div>`);
+  for(let i=0;i<new Date(y,m,1).getDay();i++)grid.innerHTML+=`<div class="cal-cell" style="cursor:default"></div>`;
+  for(let d=1;d<=new Date(y,m+1,0).getDate();d++){
+    const ds=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    // ★ 등록일(date) OR 마감일(dueDate)에 해당하는 task 모두 표시 (중복 제거)
+    const taskMap=new Map();
+    (state.tasks||[]).forEach(t=>{
+      if(t.date===ds||t.dueDate===ds) taskMap.set(t.id,t);
+    });
+    const tasks=[...taskMap.values()];
+    const meetings=(state.meetings||[]).filter(mt=>mt.date===ds);
+    const dots=tasks.map(t=>{
+      const isDue=t.dueDate===ds&&t.date!==ds;
+      return`<div class="cal-dot ${t.status.toLowerCase()}${isDue?' due':''}" title="${t.title}${isDue?' (마감)':''}" data-edittask="${t.id}"></div>`;
+    }).join('');
+    const meetingDots=meetings.map(()=>`<div class="cal-dot meeting" title="미팅"></div>`).join('');
+    const meetingLabel=meetings.length>0?`<div class="cal-meeting-count">🗓${meetings.length}</div>`:'';
+    const taskCount=tasks.length>0?`<div class="cal-task-count">${tasks.length}</div>`:'';
+    grid.innerHTML+=`<div class="cal-cell ${ds===todayStr()?'today':''}" data-date="${ds}"><span class="cal-date">${d}</span><div class="cal-dots-wrap">${dots}${meetingDots}</div>${meetingLabel}${taskCount}</div>`;
+  }
+  // ★ FIX: Remove previous listener before adding new one to prevent stacking
+  if(grid._calHandler)grid.removeEventListener('click',grid._calHandler,false);
+  grid._calHandler=function(e){
+    const dot=e.target.closest('[data-edittask]');
+    if(dot){e.stopPropagation();e.preventDefault();Actions.edit(dot.dataset.edittask);return}
+    const cell=e.target.closest('.cal-cell[data-date]');
+    if(cell)Meeting.open(cell.dataset.date);
+  };
+  grid.addEventListener('click',grid._calHandler,false);
+}
+
+function renderAll(){try{autoDelay();renderTable();renderDelayed();renderCalendar();updateUsage()}catch(e){console.error(e);showToast("렌더링 오류",true)}}
+
+// ─── DESC LIST ───
+const DL={
+  addRow(cid,txt="",done=false){const a=$(cid);if(!a)return;const d=document.createElement("div");d.className="desc-item-row";const ch=document.createElement("input");ch.type="checkbox";ch.checked=done;const inp=document.createElement("textarea");inp.className="desc-item-input"+(done?" strikethrough":"");inp.value=txt;inp.placeholder="내용 입력...";ch.onchange=e=>inp.classList.toggle("strikethrough",e.target.checked);d.appendChild(ch);d.appendChild(inp);a.appendChild(d);inp.focus()},
+  parse(cid,txt){const a=$(cid);if(!a)return;a.innerHTML="";if(!txt){DL.addRow(cid);return}const lines=txt.split("\n");let bT="",bD=false,first=true;lines.forEach(l=>{const m=l.startsWith("[ ] ")||l.startsWith("[x] ");if(m){if(!first)DL.addRow(cid,bT.trim(),bD);bD=l.startsWith("[x] ");bT=bD?l.replace("[x] ",""):l.replace("[ ] ","");first=false}else{if(first){bT=l;first=false}else bT+="\n"+l}});DL.addRow(cid,bT.trim(),bD)},
+  compose(cid){let t="";const a=$(cid);if(!a)return"";a.querySelectorAll(".desc-item-row").forEach(r=>{const i=r.querySelector(".desc-item-input"),c=r.querySelector("input[type='checkbox']");if(i&&i.value.trim())t+=(c.checked?"[x] ":"[ ] ")+i.value.trim()+"\n"});return t.trim()}
+};
+
+// ─── SETTINGS ───
+const Settings={
+  addBinRow(b="",k=""){const c=$("binContainer");const d=document.createElement("div");d.className="bin-entry";d.innerHTML=`<span class="remove-bin">×</span><div style="margin-bottom:10px;"><label class="form-label">BIN ID</label><input type="text" class="form-input setBinId" value="${b}"></div><div><label class="form-label">API KEY</label><input type="text" class="form-input setApiKey" value="${k}"></div>`;d.querySelector(".remove-bin").onclick=()=>d.remove();c.appendChild(d)},
+  render(){$("binContainer").innerHTML="";CLOUD_CONFIG.SERIES.forEach(i=>Settings.addBinRow(i.BIN_ID,i.API_KEY));if(!CLOUD_CONFIG.SERIES.length)Settings.addBinRow()}
+};
+
+// ─── MEETING ───
+const Meeting={
+  open(date){
+    state.meetingDate=date;
+    const d=new Date(date);
+    const dayNames=["일","월","화","수","목","금","토"];
+    $("meetingDateTitle").innerHTML=`📅 ${date} (${dayNames[d.getDay()]}요일)`;
+    Meeting.renderList();
+    $("mtTime").value="09:00";$("mtTitle").value="";$("mtContent").value="";$("mtAttendees").value="";
+    $("meetingModal").classList.add("show");
+  },
+  renderList(){
+    const area=$("meetingListArea");
+    const list=(state.meetings||[]).filter(m=>m.date===state.meetingDate).sort((a,b)=>(a.time||"00:00")>(b.time||"00:00")?1:-1);
+    $("meetingCountBadge").innerText=list.length+"건";
+    if(!list.length){
+      area.innerHTML=`<div class="meeting-empty"><div class="icon">📭</div><p style="font-size:13px;color:var(--txt-l)">이 날짜에 등록된 미팅이 없습니다.</p><p style="font-size:11px;color:var(--txt-l);margin-top:4px;">아래에서 새 미팅을 추가하세요.</p></div>`;
+      return;
+    }
+    area.innerHTML=list.map(m=>`
+      <div class="meeting-entry">
+        <div class="meeting-entry-header">
+          <div class="meeting-entry-time">🕐 ${m.time||'--:--'}${m.attendees?` &nbsp;👥 ${m.attendees}`:''}</div>
+          <div class="meeting-entry-actions">
+            <button class="btn sm" data-mtedit="${m.id}">✏️ 수정</button>
+            <button class="btn sm danger" data-mtdel="${m.id}">🗑️</button>
+          </div>
+        </div>
+        <div class="meeting-entry-title">${m.title}</div>
+        ${m.content?`<div class="meeting-entry-content">${m.content}</div>`:''}
+      </div>`).join("");
+    area.querySelectorAll('[data-mtedit]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();Meeting.edit(b.dataset.mtedit)},false));
+    area.querySelectorAll('[data-mtdel]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();Meeting.del(b.dataset.mtdel)},false));
+  },
+  add(){
+    const title=$("mtTitle").value.trim();
+    if(!title){showToast("미팅 제목을 입력하세요",true);return}
+    if(!Array.isArray(state.meetings))state.meetings=[];
+    state.meetings.push({
+      id:uuid(),
+      date:state.meetingDate,
+      time:$("mtTime").value||"09:00",
+      title:title,
+      content:$("mtContent").value.trim(),
+      attendees:$("mtAttendees").value.trim()
+    });
+    saveLocal();Meeting.renderList();renderCalendar();updateUsage();
+    $("mtTime").value="09:00";$("mtTitle").value="";$("mtContent").value="";$("mtAttendees").value="";
+    showToast("💜 미팅 추가 완료");saveCloud(true);
+  },
+  del(id){
+    if(!confirm("이 미팅을 삭제하시겠습니까?"))return;
+    state.meetings=state.meetings.filter(m=>m.id!==id);
+    saveLocal();Meeting.renderList();renderCalendar();updateUsage();saveCloud(true);
+  },
+  edit(id){
+    const m=state.meetings.find(x=>x.id===id);if(!m)return;
+    state.editingMeetingId=id;
+    $("emtTime").value=m.time||"09:00";
+    $("emtTitle").value=m.title;
+    $("emtContent").value=m.content||"";
+    $("emtAttendees").value=m.attendees||"";
+    $("editMeetingModal").classList.add("show");
+  },
+  saveEdit(){
+    const m=state.meetings.find(x=>x.id===state.editingMeetingId);
+    if(m){
+      m.time=$("emtTime").value;
+      m.title=$("emtTitle").value.trim()||m.title;
+      m.content=$("emtContent").value.trim();
+      m.attendees=$("emtAttendees").value.trim();
+      saveLocal();Meeting.renderList();renderCalendar();updateUsage();saveCloud(true);
+      showToast("💜 미팅 수정 완료");
+    }
+    $("editMeetingModal").classList.remove("show");
+  },
+  delFromEdit(){
+    Meeting.del(state.editingMeetingId);
+    $("editMeetingModal").classList.remove("show");
+  },
+  openHistory(){
+    const yrs=new Set();
+    (state.meetings||[]).forEach(m=>{if(m.date)yrs.add(m.date.split('-')[0])});
+    const yearSel=$("mhFilterYear");
+    const curVal=yearSel.value;
+    yearSel.innerHTML='<option value="All">전체 연도</option>';
+    [...yrs].sort().reverse().forEach(y=>yearSel.innerHTML+=`<option value="${y}">${y}년</option>`);
+    if(curVal&&[...yrs].includes(curVal))yearSel.value=curVal;
+    $("mhFilterMonth").value="All";
+    Meeting.renderHistory();
+    $("meetingHistoryModal").classList.add("show");
+  },
+  renderHistory(){
+    const area=$("mhListArea"),sumBar=$("mhSummaryBar");
+    const fy=$("mhFilterYear").value,fm=$("mhFilterMonth").value;
+    let list=[...(state.meetings||[])];
+    if(fy!=="All")list=list.filter(m=>m.date&&m.date.split('-')[0]===fy);
+    if(fm!=="All")list=list.filter(m=>m.date&&m.date.split('-')[1]===fm);
+    list.sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
+
+    const totalMeetings=list.length;
+    const uniqueDates=new Set(list.map(m=>m.date)).size;
+    const uniqueMonths=new Set(list.map(m=>m.date?m.date.substring(0,7):'')).size;
+    sumBar.innerHTML=`
+      <div class="mh-stat"><div class="mh-stat-label">총 미팅</div><div class="mh-stat-value">${totalMeetings}</div></div>
+      <div class="mh-stat"><div class="mh-stat-label">미팅 일수</div><div class="mh-stat-value">${uniqueDates}</div></div>
+      <div class="mh-stat"><div class="mh-stat-label">활동 월수</div><div class="mh-stat-value">${uniqueMonths}</div></div>
+    `;
+
+    if(!list.length){area.innerHTML=`<div class="mh-empty"><div class="icon">📭</div><p style="font-size:14px">등록된 미팅이 없습니다.</p></div>`;return}
+
+    const byMonth={};
+    list.forEach(m=>{
+      const ym=m.date?m.date.substring(0,7):'unknown';
+      if(!byMonth[ym])byMonth[ym]=[];
+      byMonth[ym].push(m);
+    });
+    const dayNames=["일","월","화","수","목","금","토"];
+    let html='';
+    Object.keys(byMonth).sort().reverse().forEach(ym=>{
+      const [yr,mo]=ym.split('-');
+      const monthLabel=`${yr}년 ${parseInt(mo)}월`;
+      const monthMeetings=byMonth[ym];
+      html+=`<div class="mh-month-divider">📅 ${monthLabel}<span style="font-size:11px;font-weight:600;color:var(--txt-m);margin-left:auto;">${monthMeetings.length}건</span></div>`;
+
+      const byDate={};
+      monthMeetings.forEach(m=>{
+        if(!byDate[m.date])byDate[m.date]=[];
+        byDate[m.date].push(m);
+      });
+
+      Object.keys(byDate).sort().reverse().forEach(date=>{
+        const items=byDate[date].sort((a,b)=>(a.time||'').localeCompare(b.time||''));
+        const d=new Date(date);
+        const dayName=dayNames[d.getDay()];
+        const dayNum=parseInt(date.split('-')[2]);
+        const gid='mhg_'+date.replace(/-/g,'');
+        html+=`<div class="mh-date-group">
+          <div class="mh-date-header" data-mhgroup="${gid}">
+            <span class="mh-date-label">${dayNum}일 (${dayName})</span>
+            <span class="mh-date-day">${date}</span>
+            <span class="mh-date-count">${items.length}건</span>
+            <span class="mh-date-arrow">▶</span>
+          </div>
+          <div class="mh-date-body" id="${gid}">`;
+        items.forEach(m=>{
+          html+=`<div class="mh-meeting-item">
+            <input type="checkbox" class="mh-check" value="${m.id}">
+            <div class="mh-meeting-item-body">
+              <div class="mh-meeting-time">🕐 ${m.time||'--:--'}${m.attendees?` &nbsp;·&nbsp; 👥 ${m.attendees}`:''}</div>
+              <div class="mh-meeting-title">${m.title}</div>
+              ${m.content?`<div class="mh-meeting-content">${m.content}</div>`:''}
+            </div>
+          </div>`;
+        });
+        html+=`</div></div>`;
+      });
+    });
+    area.innerHTML=html;
+    area.querySelectorAll('[data-mhgroup]').forEach(h=>{
+      h.addEventListener('click',()=>Meeting.toggleHistoryGroup(h.dataset.mhgroup,h),false);
+    });
+  },
+  toggleHistoryGroup(gid,headerEl){
+    const body=$(gid);if(!body)return;
+    const isOpen=body.classList.contains('open');
+    body.classList.toggle('open',!isOpen);
+    headerEl.classList.toggle('active',!isOpen);
+  },
+  deleteSelectedHistory(){
+    const ids=Array.from(document.querySelectorAll('.mh-check:checked')).map(c=>c.value);
+    if(!ids.length){showToast("삭제할 미팅을 선택하세요",true);return}
+    if(!confirm(`선택된 ${ids.length}건의 미팅을 삭제하시겠습니까?`))return;
+    state.meetings=state.meetings.filter(m=>!ids.includes(m.id));
+    saveLocal();Meeting.renderHistory();renderCalendar();updateUsage();saveCloud(true);
+    showToast(`🗑️ ${ids.length}건 삭제 완료`);
+  }
+};
+
+// ─── ACTIONS ───
+const Actions={
+  add(){const ti=$("inTitle");if(!ti||!ti.value.trim())return;const t={id:uuid(),date:$("inDate").value||todayStr(),dueDate:$("inDue").value,title:ti.value.trim(),description:$("inDesc").value,status:$("inStatus").value};if(!Array.isArray(state.tasks))state.tasks=[];state.tasks.unshift(t);saveLocal();renderAll();ti.value="";$("inDesc").value="";$("btnOpenDesc").innerText="📝 상세 내용을 입력하려면 클릭하세요...";showToast("✅ 등록 완료");saveCloud(true)},
+  del(id){if(confirm("삭제하시겠습니까?")){state.tasks=state.tasks.filter(t=>t.id!==id);saveLocal();renderAll();saveCloud(true)}},
+  deleteSelected(){const ids=Array.from(document.querySelectorAll('.task-check:checked')).map(c=>c.value);if(ids.length&&confirm("선택 삭제?")){state.tasks=state.tasks.filter(t=>!ids.includes(t.id));saveLocal();renderAll();saveCloud(true)}},
+  setStatus(id,st){const t=state.tasks.find(x=>x.id===id);if(t){t.status=st;saveLocal();renderAll();saveCloud(true)}},
+  edit(id){const t=state.tasks.find(x=>x.id===id);if(!t)return;state.editingId=id;$("edDate").value=t.date;$("edDue").value=t.dueDate;$("edTitle").value=t.title;DL.parse("edDescListArea",t.description);$("edStatus").value=t.status;$("editModal").classList.add("show")},
+  saveEdit(){const t=state.tasks.find(x=>x.id===state.editingId);if(t){t.date=$("edDate").value;t.dueDate=$("edDue").value;t.title=$("edTitle").value;t.description=DL.compose("edDescListArea");t.status=$("edStatus").value;saveLocal();renderAll();saveCloud(true)}$("editModal").classList.remove("show")},
+  exportCsv(){if(!state.tasks||!state.tasks.length){showToast("내보낼 데이터가 없습니다.",true);return}let csv="\uFEFFDate,Due Date,Title,Description,Status\n";state.tasks.forEach(t=>{csv+=[t.date||"",t.dueDate||"-",`"${(t.title||"").replace(/"/g,'""')}"`,`"${(t.description||"").replace(/"/g,'""').replace(/\n/g,' ')}"`,t.status||""].join(",")+"\n"});csv+="\n\nMeeting Date,Time,Title,Content,Attendees\n";(state.meetings||[]).forEach(m=>{csv+=[m.date||"",m.time||"",`"${(m.title||"").replace(/"/g,'""')}"`,`"${(m.content||"").replace(/"/g,'""').replace(/\n/g,' ')}"`,`"${(m.attendees||"").replace(/"/g,'""')}"`].join(",")+"\n"});const blob=new Blob([csv],{type:"text/csv;charset=utf-8;"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=`Task_Export_${todayStr()}.csv`;a.style.visibility="hidden";document.body.appendChild(a);a.click();document.body.removeChild(a);showToast("📂 CSV 내보내기 완료")}
+};
+
+// ─── RESIZE ───
+const Resize={
+  init(){Resize.setupX($("resizerL"),w=>{document.documentElement.style.setProperty('--left-w',w+'px');state.ui.leftWidth=w});Resize.setupX($("resizerR"),w=>{document.documentElement.style.setProperty('--right-w',w+'px');state.ui.rightWidth=w},true);Resize.setupY($("resizerLY"),$("cardNewTask"),'newTaskHeight');Resize.setupY($("resizerCY"),$("cardSearch"),'searchHeight')},
+  setupX(el,cb,isR=false){if(!el)return;const start=cx=>{const sx=cx,sw=isR?$("colRight").offsetWidth:$("colLeft").offsetWidth;const mv=mx=>{const d=mx-sx,nw=isR?sw-d:sw+d;if(nw>150&&nw<800)cb(nw)};const end=()=>{document.removeEventListener('mousemove',mm);document.removeEventListener('mouseup',end);document.removeEventListener('touchmove',tm);document.removeEventListener('touchend',end);saveLocal();saveCloud(true)};const mm=e=>mv(e.clientX);const tm=e=>{if(e.touches.length>0){mv(e.touches[0].clientX);if(e.cancelable)e.preventDefault()}};document.addEventListener('mousemove',mm);document.addEventListener('mouseup',end);document.addEventListener('touchmove',tm,{passive:false});document.addEventListener('touchend',end)};el.addEventListener('mousedown',e=>{e.preventDefault();start(e.clientX)});el.addEventListener('touchstart',e=>{if(e.touches.length>0)start(e.touches[0].clientX)},{passive:false})},
+  setupY(el,tgt,key){if(!el||!tgt)return;const start=cy=>{const sy=cy,sh=tgt.offsetHeight;const mv=my=>{const d=my-sy,nh=sh+d;if(nh>80&&nh<800){tgt.style.height=nh+'px';state.ui[key]=nh}};const end=()=>{document.removeEventListener('mousemove',mm);document.removeEventListener('mouseup',end);document.removeEventListener('touchmove',tm);document.removeEventListener('touchend',end);saveLocal();saveCloud(true)};const mm=e=>mv(e.clientY);const tm=e=>{if(e.touches.length>0){mv(e.touches[0].clientY);if(e.cancelable)e.preventDefault()}};document.addEventListener('mousemove',mm);document.addEventListener('mouseup',end);document.addEventListener('touchmove',tm,{passive:false});document.addEventListener('touchend',end)};el.addEventListener('mousedown',e=>{e.preventDefault();start(e.clientY)});el.addEventListener('touchstart',e=>{if(e.touches.length>0)start(e.touches[0].clientY)},{passive:false})}
+};
+
+return{
+  init(){
+    loadConfig();
+    const raw=localStorage.getItem(KEY);
+    if(raw)try{const p=JSON.parse(raw);state.tasks=Array.isArray(p.tasks)?p.tasks:[];state.meetings=Array.isArray(p.meetings)?p.meetings:[];if(p.ui){state.ui=p.ui;const mw=window.innerWidth*0.4;if(state.ui.leftWidth>mw)state.ui.leftWidth=mw;document.documentElement.style.setProperty('--left-w',state.ui.leftWidth+'px')}}catch(e){state.tasks=[];state.meetings=[]}
+
+    $("inDate").value=todayStr();
+    $("inTitle").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();Actions.add()}};
+    $("btnAdd").onclick=Actions.add;
+    $("btnExportCsv").onclick=Actions.exportCsv;
+    $("btnOpenDesc").onclick=()=>{DL.parse("descListArea",$("inDesc").value);$("descModal").classList.add("show")};
+    $("btnAddDescLine").onclick=()=>DL.addRow("descListArea");
+    $("btnDescConfirm").onclick=()=>{$("inDesc").value=DL.compose("descListArea");$("btnOpenDesc").innerText=$("inDesc").value.trim()?"📝 상세 내용 입력 중...":"📝 상세 내용을 입력하려면 클릭하세요...";$("descModal").classList.remove("show")};
+    $("descClose").onclick=()=>$("descModal").classList.remove("show");
+    $("btnAddEdDescLine").onclick=()=>DL.addRow("edDescListArea");
+    $("btnSaveCloud").onclick=()=>saveCloud(false);
+    $("btnLoadCloud").onclick=()=>confirm("동기화?")?loadCloud():null;
+    $("btnSaveLocal").onclick=()=>{saveLocal();saveCloud(true);showToast("💾 저장됨")};
+    $("btnReset").onclick=()=>{if(confirm("모든 태스크와 미팅을 초기화하시겠습니까?")){state.tasks=[];state.meetings=[];saveLocal();renderAll()}};
+    $("btnDeleteSelected").onclick=Actions.deleteSelected;
+    $("modalClose").onclick=()=>$("editModal").classList.remove("show");
+    $("btnModalSave").onclick=Actions.saveEdit;
+    $("btnModalDelete").onclick=()=>{Actions.del(state.editingId);$("editModal").classList.remove("show")};
+    $("checkAll").onclick=e=>document.querySelectorAll('.task-check').forEach(c=>c.checked=e.target.checked);
+    $("btnSettings").onclick=()=>{Settings.render();$("settingsModal").classList.add("show")};
+    $("settingsClose").onclick=()=>$("settingsModal").classList.remove("show");
+    $("searchQ").oninput=e=>{state.filter.q=e.target.value;renderTable()};
+    $("filterYear").onchange=e=>{state.filter.year=e.target.value;renderTable()};
+    $("filterMonth").onchange=e=>{state.filter.month=e.target.value;renderTable()};
+    $("filterStatus").onchange=e=>{state.filter.status=e.target.value;renderTable()};
+    $("filterSort").onchange=e=>{state.filter.sort=e.target.value;renderTable()};
+    $("calPrev").onclick=()=>{state.calMonth--;if(state.calMonth<0){state.calMonth=11;state.calYear--}renderCalendar()};
+    $("calNext").onclick=()=>{state.calMonth++;if(state.calMonth>11){state.calMonth=0;state.calYear++}renderCalendar()};
+    $("calToday").onclick=()=>{const n=new Date();state.calYear=n.getFullYear();state.calMonth=n.getMonth();renderCalendar()};
+
+    $("meetingClose").onclick=()=>$("meetingModal").classList.remove("show");
+    $("btnAddMeeting").onclick=Meeting.add;
+    $("mtTitle").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();Meeting.add()}};
+    $("editMeetingClose").onclick=()=>$("editMeetingModal").classList.remove("show");
+    $("btnEditMeetingSave").onclick=Meeting.saveEdit;
+    $("btnEditMeetingDelete").onclick=Meeting.delFromEdit;
+
+    if(!state.ui.leftWidth||state.ui.leftWidth<100)state.ui.leftWidth=440;
+    document.documentElement.style.setProperty('--left-w',state.ui.leftWidth+'px');
+
+    tap($("btnAddBin"),()=>Settings.addBinRow());
+    tap($("btnSaveConfig"),()=>{const ns=[];document.querySelectorAll(".bin-entry").forEach(e=>{const b=e.querySelector(".setBinId").value,k=e.querySelector(".setApiKey").value;if(b&&k)ns.push({BIN_ID:b,API_KEY:k})});saveConfig(ns);updateUsage();showToast("☁️ 클라우드 설정 변경됨");$("settingsModal").classList.remove("show")});
+
+    $("btnMeetingHistory").onclick=()=>Meeting.openHistory();
+    $("meetingHistoryClose").onclick=()=>$("meetingHistoryModal").classList.remove("show");
+    $("mhFilterYear").onchange=()=>Meeting.renderHistory();
+    $("mhFilterMonth").onchange=()=>Meeting.renderHistory();
+    $("btnMhDeleteSelected").onclick=()=>Meeting.deleteSelectedHistory();
+
+    document.addEventListener('keydown',e=>{if(e.key==='Escape')["editModal","descModal","settingsModal","meetingModal","editMeetingModal","meetingHistoryModal"].forEach(id=>{const m=$(id);if(m&&m.classList.contains('show'))m.classList.remove('show')})});
+
+    // ====================================================================
+    // EXE 환경을 위한 Ctrl + 마우스 휠 줌 기능 추가
+    // ====================================================================
+    let currentZoom = 1;
+    window.addEventListener('wheel', e => {
+      if (e.ctrlKey) {
+        e.preventDefault();
+        currentZoom += e.deltaY < 0 ? 0.1 : -0.1;
+        currentZoom = Math.max(0.5, Math.min(currentZoom, 3.0)); // 50% ~ 300% 제한
+        document.body.style.zoom = currentZoom;
+      }
+    }, { passive: false });
+    // ====================================================================
+
+    Resize.init();renderAll();
+  },
+  act:Actions,
+  meeting:Meeting,
+  drag:{over:e=>e.preventDefault(),drop:e=>e.preventDefault()}
+};
+})();
+window.addEventListener("DOMContentLoaded",App.init);
+</script>
+</body>
+</html>
